@@ -62,7 +62,7 @@ One 20-thread Linux machine, Docker 29, one worker, no concurrent load, 2026-12-
 
 Each SQS queue takes about 25 s because the AWS Terraform provider waits for attributes to
 settle. These are simulator results, not evidence of production performance.
-The GitHub Actions workflow has **not yet been run** on GitHub.
+The GitHub Actions workflow (lint, tests, Terraform validation, end-to-end) passed on GitHub on 2026-12-02.
 
 ## Limitations
 
