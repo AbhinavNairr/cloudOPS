@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+.terraform/
+*.tfstate*
+.pytest_cache/
+.ruff_cache/

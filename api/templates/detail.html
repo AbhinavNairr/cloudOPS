@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block head %}{% if r.status == "provisioning" %}<meta http-equiv="refresh" content="3">{% endif %}{% endblock %}
+{% block body %}
+<h2>Request #{{ r.id }}: {{ r.name }}</h2>
+<p>Template <b>{{ r.template }}</b> · requested by <b>{{ r.requester }}</b> · status <b>{{ r.status }}</b></p>
+{% if r.message %}<p><b>Error:</b> {{ r.message }}</p>{% endif %}
+{% if r.resources %}
+<h3>Resources</h3>
+<ul>{% for k, v in r.resources.items() %}<li>{{ k }}: <code>{{ v }}</code></li>{% endfor %}</ul>
+{% endif %}
+{% if r.status == "pending_approval" and user.role in ("approver", "admin") and user.name != r.requester %}
+<form class="inline" method="post" action="/requests/{{ r.id }}/approve"><button>Approve</button></form>
+<form class="inline" method="post" action="/requests/{{ r.id }}/reject"><button>Reject</button></form>
+{% endif %}
+{% if r.status in ("failed", "provisioning") and user.role == "admin" %}
+<form method="post" action="/requests/{{ r.id }}/retry"><button>Retry provisioning</button></form>
+{% endif %}
+<h3>History</h3>
+<table>
+  <tr><th>Time</th><th>Actor</th><th>Action</th><th>Outcome</th></tr>
+  {% for a in history %}
+  <tr><td>{{ a.at.strftime("%Y-%m-%d %H:%M:%S %Z") }}</td><td>{{ a.actor }}</td><td>{{ a.action }}</td><td>{{ a.outcome }}</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

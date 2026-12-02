@@ -1,0 +1,52 @@
+# Local simulation. Every credential here is a dummy value.
+name: opskit
+
+x-app: &app
+  build: .
+  image: opskit-app
+  environment:
+    DATABASE_URL: postgresql://opskit:dummy-local-password@postgres/opskit
+    AWS_ENDPOINT_URL: http://localstack:4566
+  depends_on:
+    postgres: { condition: service_healthy }
+    localstack: { condition: service_healthy }
+  restart: unless-stopped
+
+services:
+  api:
+    <<: *app
+    ports: ["127.0.0.1:${OPSKIT_PORT:-8000}:8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 3s
+      retries: 20
+
+  worker:
+    <<: *app
+    command: ["python", "-m", "worker.main"]
+    volumes: ["tfstate:/state"]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: opskit
+      POSTGRES_PASSWORD: dummy-local-password
+      POSTGRES_DB: opskit
+    volumes: ["pgdata:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "opskit"]
+      interval: 3s
+      retries: 20
+
+  localstack:
+    image: localstack/localstack:4.4.0  # pinned: newer releases require an auth token
+    environment:
+      SERVICES: s3,sqs,sts
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
+      interval: 3s
+      retries: 30
+
+volumes:
+  pgdata:
+  tfstate:

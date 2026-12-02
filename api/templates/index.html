@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block body %}
+{% if user.role in ("requester", "admin") %}
+<h2>Request an environment</h2>
+<form method="post" action="/requests">
+  <label>Template
+    <select name="template">
+      {% for key, t in templates.items() %}
+      <option value="{{ key }}">{{ key }}: {{ t.description }}{% if t.needs_approval %} (needs approval){% endif %}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Name <input name="name" required pattern="{{ pattern }}" title="3-32 characters: a-z, 0-9, hyphen; starts with a letter, not ending in -logs or -dlq"></label>
+  <button>Submit</button>
+</form>
+{% endif %}
+<h2>Requests</h2>
+<table>
+  <tr><th>ID</th><th>Name</th><th>Template</th><th>Requester</th><th>Status</th></tr>
+  {% for r in requests %}
+  <tr><td><a href="/requests/{{ r.id }}">#{{ r.id }}</a></td><td>{{ r.name }}</td><td>{{ r.template }}</td><td>{{ r.requester }}</td><td>{{ r.status }}</td></tr>
+  {% else %}
+  <tr><td colspan="5">No requests yet.</td></tr>
+  {% endfor %}
+</table>
+{% endblock %}

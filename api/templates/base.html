@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% block head %}{% endblock %}
+  <title>OpsKit</title>
+  <style>
+    :root { color-scheme: light dark; }
+    body { font: 16px/1.5 system-ui, sans-serif; max-width: 60rem; margin: 2rem auto; padding: 0 1rem; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: .35rem .6rem; border-bottom: 1px solid #8886; }
+    form.inline { display: inline; }
+  </style>
+</head>
+<body>
+  <p><a href="/">OpsKit</a> · local simulation · signed in as <b>{{ user.name }}</b> ({{ user.role }})</p>
+  {% block body %}{% endblock %}
+</body>
+</html>
