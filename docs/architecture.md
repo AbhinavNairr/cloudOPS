@@ -3,7 +3,7 @@
 ```text
 Browser ── FastAPI (api/) ── PostgreSQL: requests, audit
               │
-              └── SQS (LocalStack) ── worker/ ── Terraform ── LocalStack S3 / SQS
+              └── SQS (floci) ── worker/ ── Terraform ── floci S3 / SQS
 ```
 
 ## Lifecycle

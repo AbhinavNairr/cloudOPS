@@ -36,7 +36,7 @@ def terraform(template, name):
 def error_summary(exc):
     """Short message for the UI. Full output goes to the worker log only."""
     if isinstance(exc, subprocess.TimeoutExpired):
-        return "terraform timed out; check LocalStack health"
+        return "terraform timed out; check floci health"
     if isinstance(exc, subprocess.CalledProcessError):
         log.error(exc.stderr)
         match = re.search(r"Error: (.+)", exc.stderr or "")

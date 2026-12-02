@@ -7,7 +7,7 @@ terraform {
   }
 }
 
-# LocalStack only: dummy credentials and a fixed local endpoint.
+# floci only: dummy credentials and a fixed local endpoint.
 provider "aws" {
   region                      = "us-east-1"
   access_key                  = "test"
@@ -18,8 +18,8 @@ provider "aws" {
   s3_use_path_style           = true
 
   endpoints {
-    s3  = "http://localstack:4566"
-    sqs = "http://localstack:4566"
+    s3  = "http://floci:4566"
+    sqs = "http://floci:4566"
   }
 }
 

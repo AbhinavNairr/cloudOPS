@@ -1,7 +1,7 @@
 # OpsKit: Self-Service Environment Provisioner
 
 A **local cloud-operations simulation**: request a predefined environment, get it approved,
-provision it with Terraform against LocalStack, and review who did what. No real cloud account.
+provision it with Terraform against floci (a local AWS emulator), and review who did what. No real cloud account.
 
 ## Run
 
@@ -13,7 +13,7 @@ docker compose down                   # stop (keeps the database and Terraform s
 docker compose down -v                # stop and erase everything
 ```
 
-Set `OPSKIT_PORT` if 8000 is taken. LocalStack and PostgreSQL are not published on the host.
+Set `OPSKIT_PORT` if 8000 is taken. floci and PostgreSQL are not published on the host.
 
 ## Sample accounts (fictional, dummy passwords)
 
@@ -49,26 +49,26 @@ OPSKIT_URL=http://127.0.0.1:8000 pytest tests/test_integration.py
 
 ## Measured locally
 
-One 20-thread Linux machine, Docker 29, one worker, no concurrent load, 2026-12-02.
+One 20-thread Linux machine, Docker 29, floci 2.6.0, one worker, no concurrent load, 2026-12-02.
 
 | Measure | Result |
 |---|---|
 | Templates | 2 |
 | Workflow and authorization tests | 16 passed |
 | Live end-to-end tests | 3 passed (2 provisioning, 1 forced failure) |
-| Measurement runs completed | 6 of 6 (3 per template) |
-| Approval to completed, dev-workspace | 55.8 to 62.4 s |
-| Approval to completed, team-bundle | 83.0 to 85.8 s |
+| Timed runs recorded, all completed | 8 (3 dev-workspace, 5 team-bundle) |
+| Approval to completed, dev-workspace | 41.6 to 42.0 s |
+| Approval to completed, team-bundle | 66.5 to 87.2 s |
 
 Each SQS queue takes about 25 s because the AWS Terraform provider waits for attributes to
 settle. These are simulator results, not evidence of production performance.
-The GitHub Actions workflow (lint, tests, Terraform validation, end-to-end) passed on GitHub on 2026-12-02.
+The GitHub Actions workflow (lint, tests, Terraform validation, end-to-end) passed on GitHub.
 
 ## Limitations
 
 - Role-based access control in a local simulator: HTTP Basic over plain HTTP, hardcoded
   users, no sessions, logout or rate limiting. Not SSO or production IAM.
-- LocalStack does not keep resources across restarts. Requests still show `completed`
+- floci runs with in-memory storage and does not keep resources across restarts. Requests still show `completed`
   afterwards; there is no drift detection.
 - One worker, one job at a time.
 - No environment deletion or update. Names are never reused, including rejected ones.

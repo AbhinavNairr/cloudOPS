@@ -6,10 +6,10 @@ x-app: &app
   image: opskit-app
   environment:
     DATABASE_URL: postgresql://opskit:dummy-local-password@postgres/opskit
-    AWS_ENDPOINT_URL: http://localstack:4566
+    AWS_ENDPOINT_URL: http://floci:4566
   depends_on:
     postgres: { condition: service_healthy }
-    localstack: { condition: service_healthy }
+    floci: { condition: service_healthy }
   restart: unless-stopped
 
 services:
@@ -38,14 +38,10 @@ services:
       interval: 3s
       retries: 20
 
-  localstack:
-    image: localstack/localstack:4.4.0  # pinned: newer releases require an auth token
+  floci:
+    image: floci/floci:2.6.0-compat  # compat variant ships awslocal and curl
     environment:
-      SERVICES: s3,sqs,sts
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4566/_localstack/health"]
-      interval: 3s
-      retries: 30
+      FLOCI_HOSTNAME: floci  # host used in returned queue URLs
 
 volumes:
   pgdata:

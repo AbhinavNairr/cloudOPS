@@ -109,7 +109,7 @@ def retry(user, request_id):
     require_role(user, "retry", request_id, "admin")
     with db.connect() as conn:
         load(conn, user, request_id)
-    # 'provisioning' is retryable too: a LocalStack restart drops queued jobs
+    # 'provisioning' is retryable too: a floci restart drops queued jobs
     transition(user, request_id, "retry", ["failed", "provisioning"], "provisioning")
 
 
